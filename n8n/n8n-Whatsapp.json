@@ -1,0 +1,676 @@
+{
+  "name": "Whatsapp",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "zapi",
+        "options": {}
+      },
+      "name": "Recebe mensagem da Z-API",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [
+        -640,
+        144
+      ],
+      "webhookId": "e73970bb-fc00-446c-8edd-f51580e1beda",
+      "id": "57acc66e-7900-4bc9-b241-e9f2b4134481"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// o n8n tem um ótimo controle de credenciais,\n// mas no caso da Z-API, da forma que é construída via URL\n// não é possível utilizar esta funcionalidade,\n// por isso faremos esse tratamento por JavaScript\n\n// você pode utilizar os parametros como texto direto no node do HTTP Request\n// mas se tiver uma mudança de id e token da instancia ou outra coisa\n// vai precisar alterar um por um, então é melhor concentrar aqui\n\n// !!!!  NÃO ESQUEÇA DE SUBSTITUIR AS VARIAVEIS ABAIXO COM  !!!!\n// !!!! O ID, TOKEN E CLIENT TOKEN CORRETO DA SUA INSTANCIA !!!!\n\nconst idInstanceZapi = \"3E93559C6839412D55CB3A9184538B5F\";\nconst tokenInstanceZapi = \"570153CC2838BCF83DB09CCB\";\nconst clientTokenHeaderZapi = \"F4eaa9b8b59ca4223b2f9321323723e2eS\";\nconst endpointZapi = \"https://api.z-api.io/instances/\" + idInstanceZapi + \"/token/\" + tokenInstanceZapi;\nconst extensionDocument = \"pdf\";\n\n// definindo parametros que serao utilizados posteriormente no workflow\nitem.json.message = \"Teste de mensagem com Z-API e n8n\"\nitem.json.urlLink = \"https://app.z-api.io/\";\nitem.json.urlAudio = \"https://freetestdata.com/wp-content/uploads/2021/09/Free_Test_Data_100KB_MP3.mp3\";\nitem.json.urlVideo = \"https://www.learningcontainer.com/wp-content/uploads/2020/05/sample-mp4-file.mp4\";\nitem.json.urlImage = \"https://www.learningcontainer.com/wp-content/uploads/2020/07/Sample-JPEG-Image-File-Download-scaled.jpg\";\nitem.json.urlDocument = \"https://www.learningcontainer.com/wp-content/uploads/2019/09/sample-pdf-file.pdf\";\nitem.json.nameDocument = \"teste\"\nitem.json.clientTokenHeaderZapi = clientTokenHeaderZapi;\nitem.json.endpointSendOptionList = endpointZapi + \"/send-option-list\";\nitem.json.endpointSendText = endpointZapi + \"/send-text\";\nitem.json.endpointSendLink = endpointZapi + \"/send-link\";\nitem.json.endpointSendAudio = endpointZapi + \"/send-audio\";\nitem.json.endpointSendVideo = endpointZapi + \"/send-video\";\nitem.json.endpointSendImage = endpointZapi + \"/send-image\";\nitem.json.endpointSendDocument = endpointZapi + \"/send-document/\" + extensionDocument;\nitem.json.endpointSendContact = endpointZapi + \"/send-contact\";\n\n// checa se a mensagem é uma resposta de lista\n// esse atributo listResponseMessage somente vem no objeto\n// se for resposta de lista\n// essa informação é importante para o fluxo do workflow\nif ($node[\"Recebe mensagem da Z-API\"].json[\"body\"][\"listResponseMessage\"]) {\n  item.json.listResponse = true;\n} else {\n  item.json.listResponse = false;\n}\n\n// você pode usar expressões para referenciar dados e outras coisas mais\n// como por exemplo acima $node[\"nome que você deu ao node\"]\n// seguido de .json[\"nome do atributo\"]\n// consulte a documentação para mais detalhes\n\nreturn item;"
+      },
+      "id": "abb1e52d-c919-4b5a-a576-854abf3377b2",
+      "name": "Constantes",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -400,
+        144
+      ]
+    },
+    {
+      "parameters": {
+        "simplifyOutput": false,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryManager",
+      "typeVersion": 1.1,
+      "position": [
+        -176,
+        144
+      ],
+      "id": "06e4a1b1-1784-4b9f-bffe-b72539c2d25b",
+      "name": "Chat Memory Manager"
+    },
+    {
+      "parameters": {
+        "projectId": {
+          "__rl": true,
+          "value": "cryptic-opus-476212-e3",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleVertex",
+      "typeVersion": 1,
+      "position": [
+        1584,
+        432
+      ],
+      "id": "56b6d9e1-679c-499e-94a4-f6ae83a8ec81",
+      "name": "Google Vertex Chat Model",
+      "credentials": {
+        "googleApi": {
+          "id": "hqq1nef7d88G8wMS",
+          "name": "Google Service Account account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"pergunta_para_o_usuario_texto\": \"Pergunta gerada para o usuario\",\n  \"pergunta_para_o_usuario_audio\": \"Texto para gerar o audio da pergunta\"\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        1728,
+        432
+      ],
+      "id": "5cba2020-a2f3-4518-94dc-2de5738861e7",
+      "name": "Structured Output Parser2"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.prompt }}",
+        "hasOutputParser": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        1680,
+        176
+      ],
+      "id": "a6b82430-74aa-457a-81a6-d5c8c60662fc",
+      "name": "Reponse Agent"
+    },
+    {
+      "parameters": {
+        "text": "=Utilize os Dados já capturados e a mensagem atual do usuario para extrair as variaveis\n\nDados já capturados:\n{{ (() => {\n  let dados = $json.messages.map(item => JSON.parse(item?.kwargs?.content))\n\n  return dados.map(item => Object.keys(item).map(i => i+\" = \"+item[i]).join(\"\\n\")).join(\"\\n\")\n})() }}\n\nMensagem atual do usuario: {{ (() => {\n if (!!$('Recebe mensagem da Z-API')?.item?.json?.body?.audio?.audioUrl){\n    return $('Transcribe a recording')?.item?.json.content.parts.map(item => item.text+\"\\n\");\n }\n\n  return $('Recebe mensagem da Z-API').item.json.body.text.message;\n})() }}",
+        "attributes": {
+          "attributes": [
+            {
+              "name": "nome",
+              "description": "Nome  da pessoa"
+            },
+            {
+              "name": "sobrenome",
+              "description": "Sobrenome   da pessoa"
+            },
+            {
+              "name": "filhos",
+              "type": "boolean",
+              "description": "Possui filhos?"
+            },
+            {
+              "name": "quantidade_filhos",
+              "type": "number",
+              "description": "Quantidade de Filhos"
+            },
+            {
+              "name": "idade_dos_filhos",
+              "description": "Idade dos Filhos separados por virgula"
+            },
+            {
+              "name": "duvida",
+              "description": "Duvida do usuário"
+            },
+            {
+              "name": "saber_se_tem_direito",
+              "type": "boolean",
+              "description": "Usuario gostaria de sabe se tem direito"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.informationExtractor",
+      "typeVersion": 1.2,
+      "position": [
+        656,
+        176
+      ],
+      "id": "1e317d06-2027-4646-bc3d-c5a39bae0561",
+      "name": "Information Extractor"
+    },
+    {
+      "parameters": {
+        "projectId": {
+          "__rl": true,
+          "value": "cryptic-opus-476212-e3",
+          "mode": "id"
+        },
+        "modelName": "gemini-2.5-pro",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleVertex",
+      "typeVersion": 1,
+      "position": [
+        656,
+        384
+      ],
+      "id": "40ee5037-1347-45cf-9809-f04834b484c0",
+      "name": "Google Vertex Chat Model1",
+      "credentials": {
+        "googleApi": {
+          "id": "hqq1nef7d88G8wMS",
+          "name": "Google Service Account account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "773c3884-a2fe-47d8-b3f1-0b9c39e4762c",
+              "leftValue": "={{ (() => {\n  if(\n    $json.output?.duvida\n  ){\n    return true\n  }\n  if(\n    !$json.output?.name\n    || !$json.output?.sobrenome\n    || !$json.output?.filhos\n  ){\n    return false;\n  }\n\n  return true;\n})() }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1008,
+        96
+      ],
+      "id": "ccce008b-a27d-45cd-9244-06aee4dfc71a",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "insertMode": "override",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "={{ JSON.stringify( $json.output) }}"
+            }
+          ]
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryManager",
+      "typeVersion": 1.1,
+      "position": [
+        960,
+        400
+      ],
+      "id": "8cc8bd4d-cd55-4b61-80c7-a6ce0a495329",
+      "name": "Chat Memory Manager1"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Recebe mensagem da Z-API').item.json.body.chatLid }}-initial-context",
+        "contextWindowLength": 20
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryPostgresChat",
+      "typeVersion": 1.3,
+      "position": [
+        432,
+        640
+      ],
+      "id": "719a04c9-26cd-4a45-a39d-14d3d56ff4ae",
+      "name": "Postgres Chat Memory",
+      "credentials": {
+        "postgres": {
+          "id": "lu6x1k2PcMoJz1Ca",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "773c3884-a2fe-47d8-b3f1-0b9c39e4762c",
+              "leftValue": "={{ $('Recebe mensagem da Z-API').item.json.body?.audio?.audioUrl }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        144,
+        144
+      ],
+      "id": "33436ddb-dec2-4b36-91ad-34623e88a347",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "audioUrls": "={{ $('Recebe mensagem da Z-API').item.json.body.audio.audioUrl }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        352,
+        48
+      ],
+      "id": "bc7eb4ee-80ac-4149-9854-eac6f23d4d09",
+      "name": "Transcribe a recording",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "q4ZMckasw89JRre3",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "x-goog-api-key",
+              "value": "AIzaSyBZ6Zofltdrq0qiclJnJWNuE6t_E6pze9k"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"contents\": [{\n    \"parts\": [ {{ $json.output.pergunta_para_o_usuario_audio.split('\\n').map(item => \"{ \\\"text\\\": \\\"\"+item+\"\\\" }\").join(\",\")}}]\n  }],\n  \"generationConfig\": {\n    \"responseModalities\": [\"AUDIO\"],\n    \"speechConfig\": {\n      \"voiceConfig\": {\n        \"prebuiltVoiceConfig\": { \"voiceName\": \"Kore\" }\n      }\n    }\n  },\n  \"model\": \"gemini-2.5-flash-preview-tts\"\n} ",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2192,
+        96
+      ],
+      "id": "3996860a-7086-40df-b02e-074d81620ea2",
+      "name": "Gerar Audio"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Entrada: items[0].json é a resposta do Gemini\n// Pega o base64 do primeiro candidato\nconst data = $input.first().json.candidates[0].content.parts[0].inlineData.data\nif (!data) {\n  throw new Error('Não encontrei o áudio em base64 na resposta do Gemini.');\n}\n\n// Converte base64 para Buffer (PCM s16le, mono, 24kHz)\nconst pcm = Buffer.from(data, 'base64');\nconst sampleRate = 24000;\nconst numChannels = 1;\nconst bitsPerSample = 16;\n\n// Cria um cabeçalho WAV simples\nfunction toWav(pcmBuf, { sampleRate, numChannels, bitsPerSample }) {\n  const byteRate = sampleRate * numChannels * bitsPerSample / 8;\n  const blockAlign = numChannels * bitsPerSample / 8;\n  const wavHeader = Buffer.alloc(44);\n\n  wavHeader.write('RIFF', 0);\n  wavHeader.writeUInt32LE(36 + pcmBuf.length, 4);\n  wavHeader.write('WAVE', 8);\n  wavHeader.write('fmt ', 12);\n  wavHeader.writeUInt32LE(16, 16);             // Subchunk1Size (PCM)\n  wavHeader.writeUInt16LE(1, 20);              // AudioFormat (PCM)\n  wavHeader.writeUInt16LE(numChannels, 22);\n  wavHeader.writeUInt32LE(sampleRate, 24);\n  wavHeader.writeUInt32LE(byteRate, 28);\n  wavHeader.writeUInt16LE(blockAlign, 32);\n  wavHeader.writeUInt16LE(bitsPerSample, 34);\n  wavHeader.write('data', 36);\n  wavHeader.writeUInt32LE(pcmBuf.length, 40);\n\n  return Buffer.concat([wavHeader, pcmBuf]);\n}\n\nconst wav = toWav(pcm, { sampleRate, numChannels, bitsPerSample });\n\n// Retorna como binário para os próximos nós\nreturn [{\n  binary: {\n    audio: {\n      data: wav.toString('base64'),\n      fileName: 'gemini_tts.wav',\n      mimeType: 'audio/wav'\n    }\n  },\n  json: {}\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2432,
+        96
+      ],
+      "id": "341b69ab-1fbd-4d5a-8011-e1cf1727ae8d",
+      "name": "Transformar audio em arquivo"
+    },
+    {
+      "parameters": {
+        "requestMethod": "POST",
+        "url": "={{$node[\"Constantes\"].json[\"endpointSendAudio\"]}}",
+        "options": {},
+        "bodyParametersUi": {
+          "parameter": [
+            {
+              "name": "phone",
+              "value": "={{$node[\"Recebe mensagem da Z-API\"].json[\"body\"][\"phone\"]}}"
+            },
+            {
+              "name": "audio",
+              "value": "=data:audio/wav;base64,{{$input.item.binary.audio.data }}"
+            },
+            {
+              "name": "waveform",
+              "value": "true"
+            }
+          ]
+        },
+        "headerParametersUi": {
+          "parameter": [
+            {
+              "name": "Client-Token",
+              "value": "={{$node[\"Constantes\"].json[\"clientTokenHeaderZapi\"]}}"
+            }
+          ]
+        }
+      },
+      "name": "Envia audio",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 2,
+      "position": [
+        2720,
+        160
+      ],
+      "id": "204a2544-b5b0-4044-b1c4-206bf70cfcf5"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://n8n-887769016479.us-central1.run.app/webhook/perguntar-rag",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "query",
+              "value": "={{ $('Information Extractor').item.json.output.duvida }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1392,
+        -272
+      ],
+      "id": "7ff07a00-609a-420e-8491-54ffa23f6eb6",
+      "name": "Rag Informações"
+    },
+    {
+      "parameters": {
+        "jsCode": "const prompt = `\nVocê é um agente de IA responsavel por coletar as informações do usuario para sugerir beneficios e direitos sociais.\n\nAnalise os dados capturas e soliticte as informações restantes\n\nInformações necessarias:\nNome\nSobrenome\nPossui Filhos?\nSe Possui Filhos quantos\nSe Possui Filhos qual a idade separado por virgula\nRenda Mensal\n\nDados capturados\n{{ JSON.stringify($('Information Extractor').item.json.output) }}\n\nFormate essa mensagem para Whatsapp que será enviado usando o Z-Api\n\nSe caso você já tem alguma resposta você não precisa fazer a saudação e nem falar ola, quer dizer que você já falou com a pessoa\n\nFormate uma mensagem em texto e outra para gerar um audio.\n`\nreturn {\n  prompt\n} "
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1328,
+        160
+      ],
+      "id": "2dff15d4-3f60-405a-8f41-45e4b9fd19c4",
+      "name": "Montar Prompt Pergunta"
+    },
+    {
+      "parameters": {
+        "jsCode": "const prompt = `\nVocê é um agente de IA responsavel por responder duvidas sobre beneficios e direitos sociais.\nFoi coletado a informação no banco rag, agora formate a resposta.\n\n\nDados capturados do usuairo\n{{ JSON.stringify($('Information Extractor').item.json.output) }}\n\nDados Rag Capturados:\n{{ JSON.stringify($json) }}\n\nFormate essa mensagem para Whatsapp que será enviado usando o Z-Api\n\nSe caso você já tem alguma resposta você não precisa fazer a saudação e nem falar ola, quer dizer que você já falou com a pessoa\n\nFormate uma mensagem em texto e outra para gerar um audio.\n\npergunte para pessoa se ela gostaria de saber se ela tem direito aos beneficios\n`\nreturn {\n  prompt\n} "
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1664,
+        -240
+      ],
+      "id": "5b72dd95-ab28-4f86-abdb-e1a2ccdaf2a1",
+      "name": "Montar Prompt Responder duvida"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Recebe mensagem da Z-API": {
+      "main": [
+        [
+          {
+            "node": "Constantes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Constantes": {
+      "main": [
+        [
+          {
+            "node": "Chat Memory Manager",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Vertex Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Reponse Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser2": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Reponse Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chat Memory Manager": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Vertex Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Information Extractor",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Information Extractor": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Chat Memory Manager1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Rag Informações",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Montar Prompt Pergunta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reponse Agent": {
+      "main": [
+        [
+          {
+            "node": "Gerar Audio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Postgres Chat Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "Chat Memory Manager",
+            "type": "ai_memory",
+            "index": 0
+          },
+          {
+            "node": "Chat Memory Manager1",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Transcribe a recording",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Information Extractor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transcribe a recording": {
+      "main": [
+        [
+          {
+            "node": "Information Extractor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gerar Audio": {
+      "main": [
+        [
+          {
+            "node": "Transformar audio em arquivo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transformar audio em arquivo": {
+      "main": [
+        [
+          {
+            "node": "Envia audio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Envia audio": {
+      "main": [
+        []
+      ]
+    },
+    "Rag Informações": {
+      "main": [
+        [
+          {
+            "node": "Montar Prompt Responder duvida",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar Prompt Responder duvida": {
+      "main": [
+        [
+          {
+            "node": "Reponse Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar Prompt Pergunta": {
+      "main": [
+        [
+          {
+            "node": "Reponse Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "d64abb2a-e6b0-404c-82e9-694a552c52b4",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "28eb2ebe02c7d43220c43c56f557550c8f20466091df22373a3f1c6e6a1e8a4f"
+  },
+  "id": "0fFFFVM5sbMVHjBU",
+  "tags": []
+}
